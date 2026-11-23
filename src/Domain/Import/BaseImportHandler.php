@@ -108,12 +108,12 @@ abstract class BaseImportHandler
                 return;
             }
 
-            $moduleSlug = $importRecord->module_slug;
-            if (str_contains($moduleSlug, '\\')) {
-                $moduleSlug = array_last(explode('\\', $moduleSlug));
+            $handlerName = (string) $importRecord->import_handler;
+            if (str_contains($handlerName, '\\')) {
+                $handlerName = array_last(explode('\\', $handlerName));
             }
             //保存到服务器本地临时目录,便于读取文件
-            $tempFileName = $importRecord->subject_id . '_' . $moduleSlug . '_' . $importRecord->created_at . '.' . $ext;
+            $tempFileName = $importRecord->subject_id . '_' . $handlerName . '_' . $importRecord->id . '.' . $ext;
             Storage::disk('local')->put('tmp/import_file/' . $tempFileName, $contents);
             $path = storage_path('app/tmp/import_file/' . $tempFileName);
         }

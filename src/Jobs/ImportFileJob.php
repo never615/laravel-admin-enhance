@@ -85,17 +85,17 @@ class ImportFileJob implements ShouldQueue
         Log::warning('导入任务失败');
         Log::warning($exception);
         $record = ImportRecord::find($this->id);
-        if ($record && $record->status == "processing") {
-            $setting = ImportSetting::where("module_slug", $record->module_slug)
+        if ($record && in_array($record->status, ['not_start', 'processing'], true)) {
+            $setting = ImportSetting::where("import_handler", $record->import_handler)
                 ->first();
             if ($setting) {
-                $handler = resolve($setting->module_handler);
+                $handler = resolve($setting->import_handler);
                 $handler->fail($record, $exception);
             } else {
-                $handler = resolve($record->module_slug);
-                if ($handler) {
-                    $handler->handle($record);
-                }
+                $record->status = 'failure';
+                $record->failure_reason = trim(($record->failure_reason ? $record->failure_reason . "\n" : '') . $exception->getMessage());
+                $record->finish_at = now();
+                $record->save();
             }
         }
     }
