@@ -99,6 +99,20 @@ class AdminApiMenuPermissionMapper
             ];
         }
 
+        // The deploy tool has no deploy.* operation permissions: it only exposes
+        // a page entry and writes beacon records. Keep the entry on admin_api.deploy
+        // and derive its operation flags from the beacon resource it edits.
+        if ($menuUri === 'deploy') {
+            return [
+                'view' => isset($assignedPermissionSlugs['admin_api.deploy']),
+                'show' => isset($assignedPermissionSlugs['admin_api.deploy']),
+                'create' => isset($assignedPermissionSlugs['admin_api.beacons.create']),
+                'update' => isset($assignedPermissionSlugs['admin_api.beacons.create']),
+                'delete' => isset($assignedPermissionSlugs['admin_api.beacons.destroy']),
+                'export' => false,
+            ];
+        }
+
         $resourceSlug = 'admin_api.' . $menuUri;
 
         if ($this->hasCrudChildren($resourceSlug . '.index', $allPermissionSlugs)) {
