@@ -51,8 +51,8 @@ trait FrontMenuSeederMaker
 
         //处理多语言标题
         $titleParts = explode(',', $title);
-        if (count($titleParts) > 3) {
-            throw new ResourceException('标题包含三种以上语言.');
+        if (count($titleParts) > 4) {
+            throw new ResourceException('标题包含四种以上语言.');
         }
 
         $updateData = [
@@ -64,6 +64,10 @@ trait FrontMenuSeederMaker
             "path" => $path,
 //            "sub_title" => $subTitle,
         ];
+        // 兼容原有三语 Seeder，避免重跑时清空已维护的越南文标题。
+        if (array_key_exists(3, $titleParts)) {
+            $updateData['vi_title'] = $titleParts[3] ?: null;
+        }
         if (!is_null($order)) {
             $updateData = array_merge($updateData, [
                 'order' => $order,

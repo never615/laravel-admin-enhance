@@ -97,7 +97,7 @@ class FrontMenu extends Model
         if (!empty($this->path)) {
             $parentIds = explode(".", trim($this->path, "."));
             if (!empty($parentIds)) {
-                $language = RequestUtils::getLan();
+                $language = RequestUtils::getLan(['en', 'tc', 'vi']);
                 if ($language) {
                     $localizedTitle = "{$language}_title";
                     return FrontMenu::query()
@@ -151,7 +151,7 @@ class FrontMenu extends Model
         $baseSubject = $adminUser->subject->baseSubject();
 
         $result = null;
-        $language = RequestUtils::getLan();
+        $language = RequestUtils::getLan(['en', 'tc', 'vi']);
         $localizedTitle = $language ? "{$language}_title" : 'title';
 
         if ($adminUser->isOwner()) {
@@ -273,14 +273,14 @@ class FrontMenu extends Model
 
     /**
      * 过滤菜单属性，只保留指定的字段
-     * 保留字段: id, parent_id, order, title, icon, uri, en_title, tc_title, children, actions
+     * 保留字段: id, parent_id, order, title, icon, uri, en_title, tc_title, vi_title, children, actions
      *
      * @param array $menus
      * @return array
      */
     private function filterMenuAttributes(array $menus): array
     {
-        $allowedAttributes = ['id', 'parent_id', 'order', 'title', 'icon', 'uri', 'en_title', 'tc_title', 'children', 'actions'];
+        $allowedAttributes = ['id', 'parent_id', 'order', 'title', 'icon', 'uri', 'en_title', 'tc_title', 'vi_title', 'children', 'actions'];
 
         return array_map(function ($menu) use ($allowedAttributes) {
             $filteredMenu = [];
@@ -303,7 +303,7 @@ class FrontMenu extends Model
      */
     public function withSubMenus($menus)
     {
-        $language = RequestUtils::getLan();
+        $language = RequestUtils::getLan(['en', 'tc', 'vi']);
         $localizedTitle = $language ? "{$language}_title" : 'title';
 
 
