@@ -30,6 +30,13 @@ class FileController extends Controller
      */
     public function getUploadToken()
     {
+        if (config('filesystems.default') !== 'qiniu') {
+            return response()->json([
+                'code' => 'qiniu_unavailable',
+                'message' => '当前为内网存储环境，请通过后端上传文件。',
+            ], 422);
+        }
+
         $path = \Request::input("path", "file");
         $base64 = \Request::input("base64", 0);
 
