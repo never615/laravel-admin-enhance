@@ -134,7 +134,7 @@ abstract class BaseImportHandler
 
         $expectKeys = $this->getExpectKeys();
 
-        if (array_diff($expectKeys, $importKeys) || array_diff($importKeys, $expectKeys)) {
+        if (!$this->matchesImportHeadings($importKeys)) {
             $this->updateRecordStatus($importRecord, 'failure', '列名错误,请对照导入模板检查');
             Log::warning($expectKeys);
             Log::warning($importKeys);
@@ -203,6 +203,13 @@ abstract class BaseImportHandler
      * @return mixed
      */
     abstract public function getExpectKeys();
+
+    public function matchesImportHeadings(array $headings): bool
+    {
+        $expected = $this->getExpectKeys();
+
+        return !array_diff($expected, $headings) && !array_diff($headings, $expected);
+    }
 
 
     /**
