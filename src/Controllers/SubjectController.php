@@ -12,6 +12,7 @@ use Encore\Admin\Form\NestedForm;
 use Encore\Admin\Grid;
 use Encore\Admin\Grid\Tools;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Route;
 use Mallto\Admin\AdminUtils;
 use Mallto\Admin\CacheUtils;
 use Mallto\Admin\Controllers\Base\AdminCommonController;
@@ -135,6 +136,12 @@ class SubjectController extends AdminCommonController
             $form->text('tc_name', '繁体名称');
             $form->text('third_code', '第三方code');
             $form->text('third_id', '第三方项目标识');
+
+            if (!$this->currentId && Route::has('project_archives.import')) {
+                $form->switch('not_create_geo_data', '用于导入，跳过默认地图')->default(0)
+                    ->help('准备从 ZIP 包导入时开启。保存后，直接到“工具 → 项目地图与设备迁移”导入。');
+            }
+            $form->ignore('not_create_geo_data');
 
 
             $form->number('weight', '权重')->default(0)->help('权重越大越靠前');
@@ -414,7 +421,11 @@ class SubjectController extends AdminCommonController
 
         CacheUtils::forgetSubject($form->model()->id);
 
-        event(new SubjectSaved($form->model()->id, !$this->currentId));
+        $eventData = [];
+        if (!$this->currentId && Route::has('project_archives.import') && request()->boolean('not_create_geo_data')) {
+            $eventData['not_create_geo_data'] = true;
+        }
+        event(new SubjectSaved($form->model()->id, !$this->currentId, false, $eventData));
 
         foreach ($this->subjectConfigExpandObjs as $subjectConfigExpandObj) {
             $subjectConfigExpandObj->formSaved($form, $adminUser);
