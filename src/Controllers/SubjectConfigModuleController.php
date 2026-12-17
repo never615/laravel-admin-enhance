@@ -14,6 +14,19 @@ class SubjectConfigModuleController extends Controller
 {
     public function index(Request $request, SubjectConfigModuleForm $form)
     {
+        Admin::css('/vendor/laravel-admin/AdminLTE/plugins/select2/select2.min.css');
+        Admin::js('/vendor/laravel-admin/AdminLTE/plugins/select2/select2.full.min.js');
+        Admin::script(<<<'JS'
+$(function () {
+    $('.subject-config-subject-select').select2({
+        placeholder: '搜索项目名称或 ID',
+        allowClear: true,
+        width: '100%',
+        minimumResultsForSearch: 0
+    });
+});
+JS);
+
         $subjectId = $request->filled('subject_id') ? (int)$request->get('subject_id') : null;
         $snapshot = $form->snapshot($subjectId);
 
@@ -369,6 +382,7 @@ HTML;
     .subject-config-subject-form { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:0; }
     .subject-config-subject-label { margin:0; color:#5f6b7a; font-weight:600; }
     .subject-config-subject-select { max-width:360px; }
+    .subject-config-subject-form .select2-container { max-width:360px; flex:1 1 280px; }
     .subject-config-module-notice { margin-bottom:14px; }
     .subject-config-module-table { width:100%; border-collapse:collapse; font-size:13px; }
     .subject-config-module-table th, .subject-config-module-table td { border-bottom:1px solid #edf0f5; padding:8px; vertical-align:top; text-align:left; }

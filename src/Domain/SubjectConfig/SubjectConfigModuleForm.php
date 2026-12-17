@@ -433,7 +433,6 @@ class SubjectConfigModuleForm
 
         return $query
             ->whereKeyNot(self::SYSTEM_MAINTENANCE_SUBJECT_ID)
-            ->limit(500)
             ->pluck('name', 'id')
             ->map(fn($name, $id) => (string)$name . ' (ID:' . $id . ')')
             ->toArray();
